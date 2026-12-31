@@ -1,0 +1,47 @@
+# Environment variables and API keys
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+secrets.*
+
+# Python virtual environments & caches
+venv/
+.venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# Local SQLite databases & local RAG index artifacts
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+data/
+
+# Copyrighted Edexcel & PMT documents (keep folder structure via .gitkeep only)
+knowledge_base/**/*.pdf
+knowledge_base/**/*.PDF
+knowledge_base/edexcel/*
+!knowledge_base/edexcel/.gitkeep
+knowledge_base/pmt/*
+!knowledge_base/pmt/.gitkeep
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
