@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Edexcel 9PH0 Physics Agent — Socratic Tutor, Examiner &amp; PMT Tracker</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d4ed8'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='monospace' font-weight='700' font-size='22'%3E9PH0%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <!-- KaTeX for crisp LaTeX physics rendering -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">9PH0</div>
+        <div>
+          <h1>Edexcel A-Level Physics Agent</h1>
+          <p class="brand-sub">Pearson Edexcel 9PH0 &middot; PMT-Aligned Local Tutor, Examiner &amp; Paper 3 Coach</p>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" role="tablist" aria-label="Primary workspaces">
+        <button class="nav-tab active" data-tab="tutor" role="tab" aria-selected="true">Tutor &amp; Lab Coach</button>
+        <button class="nav-tab" data-tab="examiner" role="tab" aria-selected="false">Strict Examiner</button>
+        <button class="nav-tab" data-tab="mastery" role="tab" aria-selected="false">PMT Mastery</button>
+        <button class="nav-tab" data-tab="labs" role="tab" aria-selected="false">Physics Canvas Lab</button>
+        <button class="nav-tab" data-tab="kb" role="tab" aria-selected="false">Knowledge Base</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <span id="provider-pill" class="status-pill" title="Active LLM backend from .env">Loading...</span>
+        <button id="toggle-formula-drawer" class="btn btn-outline btn-sm" type="button">9PH0 Formula Sheet</button>
+      </div>
+    </header>
+
+    <!-- Main Workspace Area -->
+    <main class="main-content">
+      <!-- =================================================================== -->
+      <!-- TAB 1: SOCRATIC TUTOR & PAPER 3 LAB COACH                           -->
+      <!-- =================================================================== -->
+      <section id="tab-tutor" class="workspace active">
+        <div class="tutor-layout">
+          <aside class="sidebar-card">
+            <div class="card-section">
+              <label class="field-label">Agent Mode</label>
+              <div class="segmented" id="chat-mode-switch">
+                <button class="seg-btn active" data-mode="socratic" type="button">Socratic Tutor</button>
+                <button class="seg-btn" data-mode="lab_coach" type="button">Paper 3 Lab Coach</button>
+              </div>
+              <p id="mode-description" class="hint-text">
+                Default mode: guides you through a 4-step physical intuition &rarr; formula &rarr; solve &rarr; verify loop without leaking the answer.
+              </p>
+            </div>
+
+            <div class="card-section" id="topic-select-wrap">
+              <label class="field-label" for="chat-topic-select">Focus Topic (1&ndash;13)</label>
+              <select id="chat-topic-select" class="input-control">
+                <option value="">Auto-detect from question</option>
+              </select>
+            </div>
+
+            <div class="card-section hidden" id="cp-select-wrap">
+              <label class="field-label" for="chat-cp-select">Core Practical (CP 01&ndash;16)</label>
+              <select id="chat-cp-select" class="input-control">
+                <option value="">Auto-detect Core Practical</option>
+              </select>
+              <div class="drill-btn-row">
+                <button class="btn btn-soft btn-xs" data-drill="design" type="button">Design Drill</button>
+                <button class="btn btn-soft btn-xs" data-drill="uncertainty" type="button">Uncertainty</button>
+                <button class="btn btn-soft btn-xs" data-drill="graph" type="button">Graph &amp; Error Bars</button>
+              </div>
+            </div>
+
+            <div class="card-section">
+              <label class="field-label">Quick Starter Prompts</label>
+              <div class="starter-list" id="starter-prompts">
+                <button class="starter-chip" type="button" data-prompt="A 2.5 kg block slides down a 30° frictionless slope of length 4.0 m. Calculate its speed at the bottom.">
+                  Topic 2: Block on 30&deg; slope (Mechanics)
+                </button>
+                <button class="starter-chip" type="button" data-prompt="A cell of e.m.f. 1.50 V and internal resistance 0.40 Ohm is connected across a 2.60 Ohm resistor. Find the terminal potential difference.">
+                  Topic 3: Internal resistance &amp; terminal p.d.
+                </button>
+                <button class="starter-chip" type="button" data-prompt="Explain why the photoelectric effect provides evidence for the particle nature of light rather than wave theory.">
+                  Topic 5: Photoelectric effect vs wave theory
+                </button>
+                <button class="starter-chip" type="button" data-prompt="A mass-spring system oscillates in SHM with amplitude 4.5 cm and frequency 2.0 Hz. Calculate its maximum acceleration.">
+                  Topic 13: SHM maximum acceleration
+                </button>
+                <button class="starter-chip" type="button" data-mode-switch="lab_coach" data-cp="2" data-prompt="In CP 02 resistivity of a wire, diameter is 0.36 mm measured with a 0.01 mm micrometer. Why does diameter dominate the percentage uncertainty and how do we improve it?">
+                  Paper 3 (CP 02): Dominant uncertainty critique
+                </button>
+              </div>
+            </div>
+
+            <div class="card-section">
+              <button id="new-session-btn" class="btn btn-outline full-width" type="button">+ New Problem Session</button>
+            </div>
+          </aside>
+
+          <div class="chat-panel">
+            <!-- 4-Step Socratic Stepper -->
+            <div id="socratic-stepper" class="stepper-bar" aria-label="Socratic tutoring steps">
+              <div class="step-pill active" data-step="STEP_1_INTUITION"><span>1</span> Intuition</div>
+              <div class="step-pill" data-step="STEP_2_MODELING"><span>2</span> Givens &amp; Formulae</div>
+              <div class="step-pill" data-step="STEP_3_GUIDED_SOLVE"><span>3</span> Guided Solve</div>
+              <div class="step-pill" data-step="STEP_4_VERIFY"><span>4</span> Verify &amp; Check</div>
+            </div>
+
+            <div id="chat-messages" class="chat-messages">
+              <div class="msg msg-assistant">
+                <div class="msg-meta">Edexcel 9PH0 Socratic Tutor</div>
+                <div class="msg-body">
+                  Welcome! Paste any **Edexcel 9PH0** past-paper or **PMT Topic Question** below.
+                  I will guide you through our **4-step Socratic loop** (Physical Intuition &rarr; SI Givens &amp; 9PH0 Formula Booklet &rarr; Guided Steps &rarr; Units/s.f. Verification) without spoiling the answer on Turn 1.
+                </div>
+              </div>
+            </div>
+
+            <div id="chat-sim-banner" class="sim-banner hidden">
+              <span id="chat-sim-text">Interactive Canvas visual available for this topic.</span>
+              <button id="chat-sim-open-btn" class="btn btn-soft btn-xs" type="button">Open Canvas Lab &rarr;</button>
+            </div>
+
+            <form id="chat-form" class="chat-composer">
+              <textarea
+                id="chat-input"
+                class="composer-textarea"
+                rows="3"
+                placeholder="Paste a physics question or reply with your reasoning, equation, or numerical working..."
+              ></textarea>
+              <div class="composer-footer">
+                <label class="checkbox-inline" title="Enabled after Turn 1 so Turn 1 remains strictly Socratic">
+                  <input type="checkbox" id="allow-reveal-checkbox" disabled />
+                  <span>Reveal full worked solution (available after Turn 1)</span>
+                </label>
+                <button id="chat-send-btn" class="btn btn-primary" type="submit">Send Turn</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- TAB 2: STRICT EDEXCEL EXAMINER DESK                                 -->
+      <!-- =================================================================== -->
+      <section id="tab-examiner" class="workspace">
+        <div class="examiner-layout">
+          <form id="examiner-form" class="panel-card">
+            <div class="panel-header">
+              <h2>Strict Edexcel 9PH0 Examiner Desk</h2>
+              <div class="preset-row">
+                <button class="btn btn-soft btn-xs" type="button" data-exam-preset="missing_unit">Preset: Missing Unit</button>
+                <button class="btn btn-soft btn-xs" type="button" data-exam-preset="show_that">Preset: Show That (+1 s.f.)</button>
+                <button class="btn btn-soft btn-xs" type="button" data-exam-preset="six_mark">Preset: 6-Mark (*)</button>
+              </div>
+            </div>
+
+            <div class="form-grid-3">
+              <div>
+                <label class="field-label" for="exam-command-word">Command Word</label>
+                <select id="exam-command-word" class="input-control">
+                  <option value="Calculate">Calculate</option>
+                  <option value="Show that">Show that</option>
+                  <option value="Explain">Explain</option>
+                  <option value="Deduce">Deduce</option>
+                  <option value="Determine">Determine</option>
+                  <option value="Define">Define</option>
+                  <option value="Describe">Describe</option>
+                  <option value="State">State</option>
+                  <option value="Discuss">Discuss</option>
+                  <option value="Evaluate">Evaluate</option>
+                  <option value="Assess">Assess</option>
+                  <option value="Derive">Derive</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="exam-marks">Total Marks</label>
+                <input id="exam-marks" class="input-control" type="number" min="1" max="12" value="3" />
+              </div>
+              <div>
+                <label class="field-label" for="exam-topic">Topic (optional)</label>
+                <select id="exam-topic" class="input-control">
+                  <option value="">Auto-detect</option>
+                </select>
+              </div>
+            </div>
+
+            <label class="checkbox-inline" style="margin: 8px 0 12px;">
+              <input type="checkbox" id="exam-six-marker" />
+              <span><strong>6-Mark Extended Response (*)</strong> &mdash; apply official 9PH0 Indicative Content (0&ndash;4) + Linkage (0&ndash;2) cap table</span>
+            </label>
+
+            <div class="field-group">
+              <label class="field-label" for="exam-question">Past-Paper or PMT Topic Question</label>
+              <textarea id="exam-question" class="input-control" rows="4" required placeholder="Paste the exact Edexcel 9PH0 or PMT question stem..."></textarea>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="exam-student-answer">Your Written Answer</label>
+              <textarea id="exam-student-answer" class="input-control" rows="5" required placeholder="Write your full working, units, or explanation exactly as you would on the exam script..."></textarea>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="exam-mark-scheme">Official Mark Scheme (Optional &mdash; paste to anchor exact MPs/ICs)</label>
+              <textarea id="exam-mark-scheme" class="input-control" rows="3" placeholder="Optional: paste official Pearson MS points if you have them open..."></textarea>
+            </div>
+
+            <button id="exam-submit-btn" class="btn btn-primary full-width" type="submit">Grade Strictly as 9PH0 Principal Examiner</button>
+          </form>
+
+          <div id="examiner-results" class="panel-card examiner-results">
+            <div class="empty-state">
+              <h3>Ready to Mark Your Script</h3>
+              <p>Submit any calculation, explanation, or 6-mark (*) response on the left. I will run deterministic Edexcel checks (units, s.f., <code>g = 9.81</code>, <em>Show that</em> +1 s.f., Examiner Report phrasing traps, and the 6-mark IC + Linkage matrix), award/withhold every mark with justification, and rewrite weak phrasing into full-mark Exam English.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- TAB 3: PMT-ALIGNED SYLLABUS MASTERY TRACKER                         -->
+      <!-- =================================================================== -->
+      <section id="tab-mastery" class="workspace">
+        <div class="kpi-grid" id="mastery-kpis">
+          <div class="kpi-card">
+            <span class="kpi-label">Overall A-Level Readiness</span>
+            <strong class="kpi-value" id="kpi-overall">0%</strong>
+            <span class="kpi-sub">Weighted: 30% P1 + 30% P2 + 40% P3</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Paper 1 (9PH0/01 &middot; 30%)</span>
+            <strong class="kpi-value" id="kpi-p1">0%</strong>
+            <span class="kpi-sub">Topics 1, 2, 3, 6, 7, 8</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Paper 2 (9PH0/02 &middot; 30%)</span>
+            <strong class="kpi-value" id="kpi-p2">0%</strong>
+            <span class="kpi-sub">Topics 1, 4, 5, 9, 10, 11, 12, 13</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Paper 3 (9PH0/03 &middot; 40%)</span>
+            <strong class="kpi-value" id="kpi-p3">0%</strong>
+            <span class="kpi-sub">Synoptic All 13 Topics + 16 CPs</span>
+          </div>
+        </div>
+
+        <div class="mastery-top-split">
+          <div class="panel-card">
+            <div class="panel-header">
+              <h2>Priority Revision Queue</h2>
+              <a href="https://www.physicsandmathstutor.com/physics-revision/a-level-edexcel/" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-xs">Open PMT Portal &#8599;</a>
+            </div>
+            <div id="priority-queue-list" class="priority-list"></div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-header">
+              <h2>Examiner Report Pitfall Log</h2>
+              <span class="hint-text">Auto-tracked from Strict Examiner scripts</span>
+            </div>
+            <div id="pitfall-summary" class="pitfall-grid"></div>
+          </div>
+        </div>
+
+        <div class="panel-card" style="margin-top: 16px;">
+          <div class="panel-header">
+            <h2>All 13 Topics (Mirrored to PMT Organization)</h2>
+            <div class="segmented" id="paper-filter">
+              <button class="seg-btn active" data-paper="all" type="button">All Topics</button>
+              <button class="seg-btn" data-paper="1" type="button">Paper 1</button>
+              <button class="seg-btn" data-paper="2" type="button">Paper 2</button>
+              <button class="seg-btn" data-paper="3" type="button">Paper 3</button>
+            </div>
+          </div>
+          <div id="topics-mastery-grid" class="topics-grid"></div>
+        </div>
+
+        <div class="panel-card" style="margin-top: 16px;">
+          <div class="panel-header">
+            <h2>All 16 Core Practicals (CP 01 &ndash; CP 16)</h2>
+            <a href="https://www.physicsandmathstutor.com/physics-revision/a-level-edexcel/practical-skills/" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-xs">PMT Practical Skills &#8599;</a>
+          </div>
+          <div id="cp-mastery-grid" class="cp-grid"></div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- TAB 4: INTERACTIVE HTML5 CANVAS PHYSICS LABS                        -->
+      <!-- =================================================================== -->
+      <section id="tab-labs" class="workspace">
+        <div class="panel-card">
+          <div class="panel-header">
+            <h2>Interactive 9PH0 Physics Canvas Lab</h2>
+            <div class="segmented" id="sim-selector">
+              <button class="seg-btn active" data-sim="projectile" type="button">Projectile Motion (T2)</button>
+              <button class="seg-btn" data-sim="shm_oscillator" type="button">SHM Oscillator (T13)</button>
+              <button class="seg-btn" data-sim="standing_waves" type="button">Standing Waves (T5 / CP7)</button>
+              <button class="seg-btn" data-sim="lab_graph" type="button">Error Bars &amp; Uncertainty (P3)</button>
+            </div>
+          </div>
+
+          <div class="sim-stage">
+            <div class="sim-canvas-wrap">
+              <canvas id="physics-canvas" width="840" height="440"></canvas>
+              <div id="sim-readout" class="sim-readout"></div>
+            </div>
+            <div id="sim-controls" class="sim-controls"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- TAB 5: LOCAL KNOWLEDGE BASE (EDEXCEL + PMT RAG)                     -->
+      <!-- =================================================================== -->
+      <section id="tab-kb" class="workspace">
+        <div class="kb-layout">
+          <div class="panel-card">
+            <div class="panel-header">
+              <h2>Local PDF Drop-In Folders (Zero Scraping)</h2>
+              <div class="kb-actions">
+                <button id="kb-scan-btn" class="btn btn-primary btn-sm" type="button">Scan &amp; Index Folders</button>
+                <button id="kb-reindex-btn" class="btn btn-outline btn-sm" type="button">Force Rebuild</button>
+              </div>
+            </div>
+            <p class="hint-text" style="margin-bottom: 14px;">
+              Drop your downloaded Pearson Edexcel or PMT PDFs into the local git-ignored folders below (or upload locally here), then click <strong>Scan &amp; Index Folders</strong>. Files stay 100% on your machine and are excluded by <code>.gitignore</code>.
+            </p>
+            <div id="kb-folder-paths" class="kb-paths"></div>
+
+            <form id="kb-upload-form" class="upload-bar">
+              <select id="kb-upload-corpus" class="input-control" style="max-width: 170px;">
+                <option value="edexcel">edexcel/ folder</option>
+                <option value="pmt">pmt/ folder</option>
+              </select>
+              <input id="kb-upload-file" class="input-control" type="file" accept=".pdf,.txt,.md" required />
+              <button class="btn btn-soft btn-sm" type="submit">Add Local File &amp; Index</button>
+            </form>
+
+            <div class="kb-columns">
+              <div>
+                <h3><code>knowledge_base/edexcel/</code> <span id="kb-edexcel-count" class="badge">0</span></h3>
+                <div id="kb-edexcel-list" class="file-list"></div>
+              </div>
+              <div>
+                <h3><code>knowledge_base/pmt/</code> <span id="kb-pmt-count" class="badge">0</span></h3>
+                <div id="kb-pmt-list" class="file-list"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-header">
+              <h2>Hybrid Dual-Corpus RAG Search Explorer</h2>
+            </div>
+            <form id="kb-search-form" class="search-bar">
+              <input id="kb-search-input" class="input-control" type="text" placeholder="Search across Edexcel &amp; PMT notes (e.g. 'threshold frequency', 'CP 08', 'Lenz law')..." required />
+              <select id="kb-search-corpus" class="input-control" style="max-width: 150px;">
+                <option value="all">Both Corpora</option>
+                <option value="edexcel">Edexcel Only</option>
+                <option value="pmt">PMT Only</option>
+              </select>
+              <button class="btn btn-primary btn-sm" type="submit">Search</button>
+            </form>
+            <div id="kb-search-results" class="search-results">
+              <p class="hint-text">Run a query to inspect BM25 + TF-Cosine RRF citations pulled from your local Edexcel and PMT PDFs (or built-in 9PH0 seed references).</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Slide-Out Official 9PH0 Data & Formulae Drawer -->
+    <aside id="formula-drawer" class="drawer hidden" aria-label="Official 9PH0 Formula Sheet">
+      <div class="drawer-header">
+        <div>
+          <h2>9PH0 Data &amp; Formulae (Issue 3)</h2>
+          <p class="hint-text">Official constants + booklet vs. must-memorise equations</p>
+        </div>
+        <button id="close-formula-drawer" class="btn btn-outline btn-xs" type="button">Close</button>
+      </div>
+      <div id="formula-drawer-body" class="drawer-body"></div>
+    </aside>
+  </div>
+
+  <script type="module" src="/static/js/app.js"></script>
+</body>
+</html>
